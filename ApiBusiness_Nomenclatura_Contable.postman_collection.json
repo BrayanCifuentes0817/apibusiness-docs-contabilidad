@@ -1,0 +1,150 @@
+{
+  "info": {
+    "_postman_id": "b3e8b1a0-6f2e-4b6a-9c1a-nomenclatura001",
+    "name": "ApiBusiness - Busqueda Nomenclatura Contable",
+    "description": "Coleccion con el unico endpoint de BUSQUEDA del catalogo de nomenclatura contable (plan de cuentas): `PA_bsc_Nomenclatura_Contable_2`.\n\nEs de solo lectura. Los otros dos controllers de la carpeta `Nomenclatura Contable` (`PaTblNomenclaturaContableCtrl`, `PaUpdNomenclaturaContableCtrl`) son de alta/actualizacion, no de consulta, y no estan en esta coleccion.\n\n**Ruta:** `GET /api/PaBscNomenclaturaContable2Ctrl` — el nombre de ruta sale del nombre literal de la clase del controller (sufijo legacy `Ctrl`, no `Controller`), asi que ASP.NET Core no recorta nada al armar la URL.\n\n**Autenticacion:** requiere JWT (`Authorize`). Configura la variable de coleccion `token` con un JWT valido, o pegalo directo en el header `Authorization` de la carpeta.\n\n**Ojo con el manejo de errores:** el metodo compartido que ejecuta el stored procedure (`ExecuteStoredProcedureAsync`) no lee los parametros de salida `@pResultado`/`@pMensaje` que define el SP. Mientras no salte una excepcion de SQL Server, la respuesta siempre llega con `status: true` y `message: \"Operacion exitosa\"`, sin importar lo que el SP haya puesto en esos dos parametros. Si necesitas distinguir \"no se encontro nada\" de un error real, valida que `data` venga vacio, no te bases en `status`/`message` para eso.\n\nVer tambien `../Busqueda_Nomenclatura_Contable.md` con el detalle completo de parametros, respuesta y codigos de error.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7263",
+      "description": "URL base del API en desarrollo (ver ApiBusiness/Properties/launchSettings.json). Cambiar por el ambiente correspondiente."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "JWT obtenido del endpoint de login. Se usa en el header Authorization de cada request como 'Bearer {{token}}'."
+    }
+  ],
+  "item": [
+    {
+      "name": "Buscar nomenclatura contable",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text",
+            "description": "JWT obligatorio: el endpoint tiene [Authorize]."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/PaBscNomenclaturaContable2Ctrl?pUserName=jperez&pTipo_Nomenclatura=1&pCuenta_Detalle=false&pEmpresa=1&pCriterio_Busqueda=caja",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "PaBscNomenclaturaContable2Ctrl"],
+          "query": [
+            {
+              "key": "pUserName",
+              "value": "jperez",
+              "description": "Obligatorio. Usuario que hace la consulta. El API lo manda tal cual al stored procedure; no se puede confirmar desde el codigo de la API si el SP lo usa para filtrar resultados por permisos o solo para auditoria."
+            },
+            {
+              "key": "pTipo_Nomenclatura",
+              "value": "1",
+              "description": "Obligatorio (int). Tipo de nomenclatura a consultar, segun el catalogo interno de tipos."
+            },
+            {
+              "key": "pCuenta_Detalle",
+              "value": "false",
+              "description": "Obligatorio (bool: true/false). Filtra por si la cuenta es de detalle (se contabiliza directamente) o de agrupacion."
+            },
+            {
+              "key": "pEmpresa",
+              "value": "1",
+              "description": "Obligatorio (int). Empresa sobre la que se consulta."
+            },
+            {
+              "key": "pCriterio_Busqueda",
+              "value": "caja",
+              "description": "Opcional (string). Texto libre de busqueda, por nombre o codigo de cuenta. Si se omite, trae todo el catalogo segun los demas filtros."
+            }
+          ]
+        },
+        "description": "GET de solo lectura. Devuelve el listado de cuentas de nomenclatura contable que cumplen los filtros, con su jerarquia (cuenta padre, nivel, raiz) ya resuelta.\n\nParametros obligatorios: pUserName, pTipo_Nomenclatura, pCuenta_Detalle, pEmpresa.\nOpcional: pCriterio_Busqueda.\n\nRespuesta: envelope estandar ApiResponseModel<List<NomenclaturaContable2M>>. Cada elemento de `data` trae: cuenta, cuentaPadre, nivel, raiz, cuentaDetalle, nombre, idCuenta, cuentaPadreNom.\n\nVer ../Busqueda_Nomenclatura_Contable.md para el detalle completo."
+      },
+      "response": [
+        {
+          "name": "200 - Ejemplo con resultados",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/PaBscNomenclaturaContable2Ctrl?pUserName=jperez&pTipo_Nomenclatura=1&pCuenta_Detalle=false&pEmpresa=1&pCriterio_Busqueda=caja",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "PaBscNomenclaturaContable2Ctrl"],
+              "query": [
+                { "key": "pUserName", "value": "jperez" },
+                { "key": "pTipo_Nomenclatura", "value": "1" },
+                { "key": "pCuenta_Detalle", "value": "false" },
+                { "key": "pEmpresa", "value": "1" },
+                { "key": "pCriterio_Busqueda", "value": "caja" }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"status\": true,\n  \"message\": \"Operacion exitosa\",\n  \"error\": \"\",\n  \"storedProcedure\": \"PA_bsc_Nomenclatura_Contable_2\",\n  \"parameters\": {\n    \"@pUserName\": \"jperez\",\n    \"@pTipo_Nomenclatura\": 1,\n    \"@pCuenta_Detalle\": false,\n    \"@pEmpresa\": 1,\n    \"@pCriterio_Busqueda\": \"caja\"\n  },\n  \"data\": [\n    {\n      \"cuenta\": 101,\n      \"cuentaPadre\": 100,\n      \"nivel\": 3,\n      \"raiz\": 1,\n      \"cuentaDetalle\": true,\n      \"nombre\": \"CAJA GENERAL\",\n      \"idCuenta\": \"1.1.01\",\n      \"cuentaPadreNom\": \"EFECTIVO Y EQUIVALENTES\"\n    },\n    {\n      \"cuenta\": 102,\n      \"cuentaPadre\": 100,\n      \"nivel\": 3,\n      \"raiz\": 1,\n      \"cuentaDetalle\": true,\n      \"nombre\": \"CAJA CHICA\",\n      \"idCuenta\": \"1.1.02\",\n      \"cuentaPadreNom\": \"EFECTIVO Y EQUIVALENTES\"\n    }\n  ],\n  \"timestamp\": \"2026-08-25T16:00:00Z\",\n  \"version\": \"3.8.17\",\n  \"releaseDate\": \"2026-08-11T09:11:00Z\",\n  \"errorCode\": \"\"\n}"
+        },
+        {
+          "name": "200 - Sin resultados (data vacio)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/PaBscNomenclaturaContable2Ctrl?pUserName=jperez&pTipo_Nomenclatura=1&pCuenta_Detalle=false&pEmpresa=1&pCriterio_Busqueda=xyznoexiste",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "PaBscNomenclaturaContable2Ctrl"],
+              "query": [
+                { "key": "pUserName", "value": "jperez" },
+                { "key": "pTipo_Nomenclatura", "value": "1" },
+                { "key": "pCuenta_Detalle", "value": "false" },
+                { "key": "pEmpresa", "value": "1" },
+                { "key": "pCriterio_Busqueda", "value": "xyznoexiste" }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"status\": true,\n  \"message\": \"Operacion exitosa\",\n  \"error\": \"\",\n  \"storedProcedure\": \"PA_bsc_Nomenclatura_Contable_2\",\n  \"parameters\": {\n    \"@pUserName\": \"jperez\",\n    \"@pTipo_Nomenclatura\": 1,\n    \"@pCuenta_Detalle\": false,\n    \"@pEmpresa\": 1,\n    \"@pCriterio_Busqueda\": \"xyznoexiste\"\n  },\n  \"data\": [],\n  \"timestamp\": \"2026-08-25T16:00:00Z\",\n  \"version\": \"3.8.17\",\n  \"releaseDate\": \"2026-08-11T09:11:00Z\",\n  \"errorCode\": \"\"\n}"
+        },
+        {
+          "name": "401 - Sin token",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/PaBscNomenclaturaContable2Ctrl?pUserName=jperez&pTipo_Nomenclatura=1&pCuenta_Detalle=false&pEmpresa=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "PaBscNomenclaturaContable2Ctrl"],
+              "query": [
+                { "key": "pUserName", "value": "jperez" },
+                { "key": "pTipo_Nomenclatura", "value": "1" },
+                { "key": "pCuenta_Detalle", "value": "false" },
+                { "key": "pEmpresa", "value": "1" }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": ""
+        }
+      ]
+    }
+  ]
+}
